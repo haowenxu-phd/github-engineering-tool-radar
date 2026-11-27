@@ -50,6 +50,11 @@ export default function About({ meta }: { meta: Meta }) {
           <li>
             <strong>Trends.</strong> The dashboard shows how fast new tools appear and where attention is growing.
           </li>
+          <li>
+            <strong>V-model and ecosystem graph.</strong> Tools are placed on the systems engineering V-model by lifecycle
+            phase, and linked into a knowledge graph from the technologies each tool uses, integrates with or replaces,
+            so students can see which platforms (such as ROS 2, Blender or three.js) are worth learning first.
+          </li>
         </ol>
       </section>
 

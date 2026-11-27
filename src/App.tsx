@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import About, { AUTHOR_NAME, AUTHOR_URL } from "./About";
 import Dashboard from "./dashboard/Dashboard";
 import Explorer from "./Explorer";
 import type { Meta, Taxonomy, Tool } from "./types";
+import VModel from "./vmodel/VModel";
 
-type Tab = "explorer" | "dashboard" | "about";
+const KnowledgeGraph = lazy(() => import("./graph/KnowledgeGraph"));
+
+type Tab = "explorer" | "dashboard" | "vmodel" | "graph" | "about";
+const TABS: Tab[] = ["explorer", "dashboard", "vmodel", "graph", "about"];
 const tabFromHash = (): Tab => {
-  const h = window.location.hash;
-  return h === "#dashboard" ? "dashboard" : h === "#about" ? "about" : "explorer";
+  const h = window.location.hash.slice(1) as Tab;
+  return TABS.includes(h) ? h : "explorer";
 };
 
 export default function App() {
@@ -68,14 +72,22 @@ export default function App() {
           </p>
         </div>
         <nav className="tabs" aria-label="Views">
-          {tabLink("explorer", "Tool explorer")}
-          {tabLink("dashboard", "Trends dashboard")}
+          {tabLink("explorer", "Explorer")}
+          {tabLink("dashboard", "Trends")}
+          {tabLink("vmodel", "V-model")}
+          {tabLink("graph", "Graph")}
           {tabLink("about", "About")}
         </nav>
       </header>
 
       {tab === "explorer" && <Explorer tools={tools} meta={meta} tax={tax} />}
       {tab === "dashboard" && <Dashboard tools={tools} meta={meta} tax={tax} />}
+      {tab === "vmodel" && <VModel tools={tools} meta={meta} tax={tax} />}
+      {tab === "graph" && (
+        <Suspense fallback={<div className="state">Loading graph…</div>}>
+          <KnowledgeGraph tools={tools} meta={meta} tax={tax} />
+        </Suspense>
+      )}
       {tab === "about" && <About meta={meta} />}
 
       <footer className="foot">
