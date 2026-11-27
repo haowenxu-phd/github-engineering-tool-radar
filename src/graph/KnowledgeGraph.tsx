@@ -129,6 +129,8 @@ export default function KnowledgeGraph({ tools, meta, tax }: { tools: Tool[]; me
         labelColor: { color: cssVar("--text") },
         labelRenderedSizeThreshold: 9,
         defaultEdgeColor: edgeColour(),
+        // don't crash if the container is momentarily 0px wide (hidden tab / pane); sigma re-sizes on resize
+        allowInvalidContainer: true,
         minCameraRatio: 0.05,
         maxCameraRatio: 3,
         zIndex: true,

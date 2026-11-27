@@ -1,14 +1,20 @@
-export interface Classification {
+/** Classification fields shipped in tools.json (used by lists, filters and charts). */
+export interface ClassificationLite {
   is_engineering_relevant: boolean;
-  relevance: number;
   summary: string;
-  what_it_does: string;
   primary_category: string;
-  subcategories: string[];
   lifecycle_phases: string[];
   disciplines: string[];
   career_roles: string[];
   trl: number;
+  keywords: string[];
+}
+
+/** Drawer-only fields, loaded on demand from data/details/<shard>.json. */
+export interface ClassificationDetail {
+  relevance: number;
+  what_it_does: string;
+  subcategories: string[];
   trl_rationale: string;
   learning_curve: "beginner" | "intermediate" | "advanced";
   prerequisites: string[];
@@ -17,28 +23,35 @@ export interface Classification {
   teaching_uses: string[];
   student_project_ideas: string[];
   relations: { alternatives_to: string[]; integrates_with: string[]; built_on: string[] };
-  keywords: string[];
   confidence: "low" | "medium" | "high";
+}
+
+export type Classification = ClassificationLite & ClassificationDetail;
+
+export interface ToolDetail {
+  home: string | null;
+  lic: string | null;
+  forks: number;
+  desc: string;
+  cls?: ClassificationDetail;
 }
 
 export interface Tool {
   id: string;
   name: string;
-  url: string;
+  /** only present when not derivable (non-GitHub); use toolUrl() */
+  url?: string;
   desc: string;
-  home: string | null;
   lang: string | null;
-  lic: string | null;
   topics: string[];
   stars: number;
-  forks: number;
   created: string;
   pushed: string;
   spd: number;
-  d7: number | null;
-  d30: number | null;
+  d7?: number;
+  d30?: number;
   domains: string[];
-  cls: Classification | null;
+  cls: ClassificationLite | null;
 }
 
 export interface Meta {

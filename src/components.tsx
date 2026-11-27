@@ -1,6 +1,6 @@
-import { useEffect } from "react";
-import { compact, type Labels } from "./data";
-import type { Tool } from "./types";
+import { useEffect, useState } from "react";
+import { compact, loadDetail, toolUrl, type Labels } from "./data";
+import type { Classification, Tool, ToolDetail } from "./types";
 
 /* ------------------------------------------------------------------ facet list */
 export interface FacetOption {
@@ -138,7 +138,15 @@ export function Detail(props: {
   onClose: () => void;
 }) {
   const { tool: t, domainLabels, labels, onClose } = props;
-  const c = t.cls;
+  const [detail, setDetail] = useState<ToolDetail | null | undefined>(undefined); // undefined = loading
+  useEffect(() => {
+    let alive = true;
+    setDetail(undefined);
+    loadDetail(t.id).then((d) => alive && setDetail(d ?? null)).catch(() => alive && setDetail(null));
+    return () => { alive = false; };
+  }, [t.id]);
+  const c: Classification | null = t.cls && detail?.cls ? { ...t.cls, ...detail.cls } : null;
+  const loading = detail === undefined;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -153,7 +161,7 @@ export function Detail(props: {
           ×
         </button>
         <h2 className="drawer-title">{t.name}</h2>
-        <p className="drawer-desc">{c?.what_it_does || t.desc}</p>
+        <p className="drawer-desc">{c?.what_it_does || t.cls?.summary || detail?.desc || t.desc}</p>
         <div className="card-stats">
           <Stat value={"★ " + t.stars.toLocaleString()} label="stars" />
           <Stat value={"+" + t.spd.toFixed(1)} label="stars/day avg" accent={t.spd >= 20} />
@@ -161,20 +169,22 @@ export function Detail(props: {
           {t.d30 != null && <Stat value={"+" + t.d30.toLocaleString()} label="last 30 days" />}
         </div>
         <p className="muted small">
-          Created {t.created} · last push {t.pushed} · {t.lang ?? "unknown language"} · {t.lic ?? "no license info"}
+          Created {t.created} · last push {t.pushed} · {t.lang ?? "unknown language"}{detail && <> · {detail.lic ?? "no license info"}</>}
         </p>
         <div className="drawer-links">
-          <a href={t.url} target="_blank" rel="noreferrer">
+          <a href={toolUrl(t)} target="_blank" rel="noreferrer">
             Open repository ↗
           </a>
-          {t.home && (
-            <a href={t.home} target="_blank" rel="noreferrer">
+          {detail?.home && (
+            <a href={detail.home} target="_blank" rel="noreferrer">
               Website ↗
             </a>
           )}
         </div>
 
-        {c ? (
+        {loading && t.cls ? (
+          <p className="notice">Loading details…</p>
+        ) : c ? (
           <>
             <div className="detail-row">
               <h4>Maturity</h4>

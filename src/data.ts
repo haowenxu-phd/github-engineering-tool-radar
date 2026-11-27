@@ -1,4 +1,4 @@
-import type { AgeKey, Filters, SortKey, Taxonomy, Tool } from "./types";
+import type { AgeKey, Filters, SortKey, Taxonomy, Tool, ToolDetail } from "./types";
 
 export const EMPTY_FILTERS: Filters = {
   q: "",
@@ -92,3 +92,23 @@ export function labelMaps(tax: Taxonomy | null) {
 }
 
 export type Labels = ReturnType<typeof labelMaps>;
+
+export const toolUrl = (t: Tool) => t.url ?? `https://github.com/${t.name}`;
+
+/* Drawer-only data is split into 32 shard files (must match gitintel/export.py DETAIL_SHARDS). */
+const DETAIL_SHARDS = 32;
+const shardCache = new Map<number, Promise<Record<string, ToolDetail>>>();
+
+export function loadDetail(id: string): Promise<ToolDetail | undefined> {
+  const n = Number(id.split(":")[1]) % DETAIL_SHARDS;
+  let p = shardCache.get(n);
+  if (!p) {
+    p = fetch(`data/details/${n}.json`, { cache: "no-cache" }).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    });
+    p.catch(() => shardCache.delete(n)); // allow a retry after a network error
+    shardCache.set(n, p);
+  }
+  return p.then((m) => m[id]);
+}
