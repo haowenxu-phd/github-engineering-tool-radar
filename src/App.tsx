@@ -6,6 +6,35 @@ import type { Meta, Taxonomy, Tool } from "./types";
 import VModel from "./vmodel/VModel";
 
 const KnowledgeGraph = lazy(() => import("./graph/KnowledgeGraph"));
+const GameRadar = lazy(() => import("./games/GameRadar"));
+
+const isGamesHash = () => window.location.hash.slice(1).split("/")[0] === "games";
+
+/** Two apps on one site: the tool radar (default) and the game market radar (#games/...). */
+export default function App() {
+  const [games, setGames] = useState(isGamesHash);
+  useEffect(() => {
+    const onHash = () => {
+      const g = isGamesHash();
+      setGames((prev) => {
+        if (prev !== g) window.scrollTo({ top: 0 });
+        return g;
+      });
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => {
+    document.title = games ? "Game Market Radar" : "Digital Engineering Tool Radar";
+  }, [games]);
+  return games ? (
+    <Suspense fallback={<div className="state">Loading game radar…</div>}>
+      <GameRadar />
+    </Suspense>
+  ) : (
+    <ToolRadar />
+  );
+}
 
 type Tab = "explorer" | "dashboard" | "vmodel" | "graph" | "about";
 const TABS: Tab[] = ["explorer", "dashboard", "vmodel", "graph", "about"];
@@ -14,7 +43,7 @@ const tabFromHash = (): Tab => {
   return TABS.includes(h) ? h : "explorer";
 };
 
-export default function App() {
+function ToolRadar() {
   const [tools, setTools] = useState<Tool[] | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [tax, setTax] = useState<Taxonomy | null>(null);
@@ -53,6 +82,8 @@ export default function App() {
   return (
     <div className="app">
       <div className="byline">
+        <a href="#games">Game Market Radar</a>
+        <span aria-hidden="true">·</span>
         <a href="#about" className={tab === "about" ? "active" : ""}>About</a>
         <span aria-hidden="true">·</span>
         <span>
