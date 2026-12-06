@@ -649,7 +649,7 @@ function MoversView({ movers }: { movers: Record<Platform, Movers> }) {
       ) : (
         <div className="chart-grid">
           <MoveList title="Climbing fastest" sub="Biggest rank gains, weighted toward the top of each chart" rows={m.rising} kind="up" />
-          <MoveList title="New on the charts" sub="Entered a top-100 chart since the previous snapshot" rows={m.new} kind="new" />
+          <MoveList title="New on the charts" sub={"Entered a top-100 chart since the previous snapshot" + (p === "steam" ? " (official Steam charts only, not tag lists)" : "")} rows={m.new} kind="new" />
           <MoveList title="Falling" sub="Biggest drops" rows={m.falling} kind="down" />
         </div>
       )}
